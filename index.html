@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>어린이 시계 학습</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+
+        :root {
+            --hour-color: #ff6b6b;
+            --minute-color: #4dabf7;
+            --bg-color: #f8f9fa;
+            --clock-bg: #ffffff;
+            --text-color: #343a40;
+            --minute-label-bg: #ffe066;
+        }
+
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .description {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #666;
+            font-size: 1.1rem;
+            max-width: 500px;
+            line-height: 1.5;
+        }
+
+        .clock-wrapper {
+            position: relative;
+            width: 420px;
+            height: 420px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .clock-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            background-color: var(--clock-bg);
+            border-radius: 50%;
+            border: 15px solid #333;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            z-index: 2;
+        }
+
+        .number {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-size: 1.5rem;
+            color: #333;
+            pointer-events: none;
+        }
+        
+        .number span {
+            display: inline-block;
+            padding-top: 10px;
+        }
+
+        .minute-label {
+            position: absolute;
+            background-color: var(--minute-label-bg);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 1;
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+        }
+
+        .tick {
+            position: absolute;
+            width: 2px;
+            height: 10px;
+            background: #ddd;
+            left: 50%;
+            transform-origin: bottom center;
+            top: 0;
+            margin-left: -1px;
+            transform-origin: 50% 150px; 
+        }
+
+        .tick.major {
+            width: 4px;
+            height: 15px;
+            background: #333;
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            border-radius: 10px;
+            z-index: 10;
+            transition: transform 0.1s linear;
+        }
+
+        .hand.hour {
+            width: 10px;
+            height: 80px;
+            background-color: var(--hour-color);
+            margin-left: -5px;
+            z-index: 11;
+        }
+
+        .hand.minute {
+            width: 6px;
+            height: 110px;
+            background-color: var(--minute-color);
+            margin-left: -3px;
+            z-index: 12;
+        }
+
+        .center-dot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            background-color: #333;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .digital-display {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            font-family: monospace;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .time-part {
+            padding: 5px 10px;
+            border-radius: 8px;
+        }
+        .time-part.h { color: var(--hour-color); background: #fff0f0; }
+        .time-part.m { color: var(--minute-color); background: #e7f5ff; }
+
+        .slider-container {
+            margin: 20px 0;
+        }
+
+        input[type=range] {
+            width: 100%;
+            height: 15px;
+            border-radius: 5px;
+            background: #d3d3d3;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+        }
+
+        /* 직접 입력 스타일 */
+        .direct-input {
+            background-color: #f1f3f5;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .direct-input label {
+            font-weight: bold;
+            color: #495057;
+            margin-right: 5px;
+        }
+
+        .input-time {
+            width: 50px;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            font-family: 'Jua', sans-serif;
+            font-size: 1.1rem;
+            outline: none;
+        }
+        
+        .input-time:focus {
+            border-color: #4dabf7;
+        }
+
+        .btn-go {
+            background-color: #228be6;
+            color: white;
+            margin-left: 5px;
+            font-weight: bold;
+        }
+        .btn-go:hover {
+            background-color: #1c7ed6;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Jua', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+            background-color: #eee;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .btn-play { background-color: #4CAF50; color: white; }
+        .btn-minus { background-color: #ffcccc; }
+        .btn-plus { background-color: #cce5ff; }
+        
+        .highlight-text {
+            margin-top: 15px;
+            font-size: 1.1rem;
+            color: #e03131;
+            min-height: 1.5em;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>시계 바늘은 함께 움직여요</h1>
+    <p class="description">
+        시간을 직접 입력하거나 슬라이더를 움직여보세요.<br>
+        긴 바늘이 1칸(1분) 갈 때 짧은 바늘은 아주 조금만 움직여요.
+    </p>
+
+    <div class="clock-wrapper" id="clockWrapper">
+        <div class="clock-container" id="clockFace">
+            <div class="center-dot"></div>
+            <div class="hand hour" id="hourHand"></div>
+            <div class="hand minute" id="minuteHand"></div>
+            <!-- Numbers and ticks will be generated by JS -->
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="digital-display">
+            <div class="time-part h" id="digitalHour">2</div>
+            :
+            <div class="time-part m" id="digitalMinute">00</div>
+        </div>
+
+        <div class="slider-container">
+            <label for="timeSlider">시간 흐름 조절하기</label><br>
+            <input type="range" id="timeSlider" min="0" max="719" value="120" step="1">
+        </div>
+
+        <!-- 직접 입력 기능 추가 -->
+        <div class="direct-input">
+            <label>직접 입력:</label>
+            <input type="number" id="inputHour" class="input-time" min="1" max="12" placeholder="시"> 시
+            <input type="number" id="inputMinute" class="input-time" min="0" max="59" placeholder="분"> 분
+            <button class="btn-go" onclick="setCustomTime()">확인</button>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-minus" onclick="adjustTime(-10)">-10분</button>
+            <button class="btn-minus" onclick="adjustTime(-1)">-1분</button>
+            <button class="btn-plus" onclick="adjustTime(1)">+1분</button>
+            <button class="btn-plus" onclick="adjustTime(10)">+10분</button>
+        </div>
+        <div class="buttons">
+            <button class="btn-play" onclick="setExample(2, 0)">2시 정각</button>
+            <button class="btn-play" onclick="setExample(2, 30)">2시 30분</button>
+            <button class="btn-play" onclick="setExample(3, 0)">3시 정각</button>
+            <button id="autoPlayBtn" class="btn-play" onclick="toggleAutoPlay()">▶ 자동 재생</button>
+        </div>
+        
+        <div class="highlight-text" id="statusMsg"></div>
+    </div>
+
+    <script>
+        const hourHand = document.getElementById('hourHand');
+        const minuteHand = document.getElementById('minuteHand');
+        const digitalHour = document.getElementById('digitalHour');
+        const digitalMinute = document.getElementById('digitalMinute');
+        const timeSlider = document.getElementById('timeSlider');
+        const clockFace = document.getElementById('clockFace');
+        const clockWrapper = document.getElementById('clockWrapper');
+        const statusMsg = document.getElementById('statusMsg');
+        const autoPlayBtn = document.getElementById('autoPlayBtn');
+        const inputHour = document.getElementById('inputHour');
+        const inputMinute = document.getElementById('inputMinute');
+
+        // Initialize Clock Face
+        function createClockFace() {
+            // Draw numbers
+            for (let i = 1; i <= 12; i++) {
+                const number = document.createElement('div');
+                number.className = 'number';
+                number.innerHTML = `<span>${i}</span>`;
+                number.style.transform = `rotate(${i * 30}deg)`;
+                number.querySelector('span').style.transform = `rotate(-${i * 30}deg)`;
+                clockFace.appendChild(number);
+            }
+
+            // Draw ticks
+            for (let i = 0; i < 60; i++) {
+                const tick = document.createElement('div');
+                tick.className = i % 5 === 0 ? 'tick major' : 'tick';
+                tick.style.transform = `rotate(${i * 6}deg) translateY(0)`; 
+                clockFace.appendChild(tick);
+            }
+
+            // Draw Outer Minute Labels
+            const radius = 195;
+            const centerX = clockWrapper.offsetWidth / 2;
+            const centerY = clockWrapper.offsetHeight / 2;
+
+            for (let i = 0; i < 60; i += 5) {
+                const label = document.createElement('div');
+                label.className = 'minute-label';
+                label.textContent = i === 0 ? "00분" : `${i}분`;
+                
+                const angle = (i * 6 - 90) * (Math.PI / 180);
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+
+                label.style.left = `${x}px`;
+                label.style.top = `${y}px`;
+
+                clockWrapper.appendChild(label);
+            }
+        }
+
+        setTimeout(createClockFace, 0);
+
+        let totalMinutes = 120; // Start at 2:00
+        let isPlaying = false;
+        let playInterval;
+
+        function updateClock(mins) {
+            if (mins >= 720) mins = 719;
+            if (mins < 0) mins = 0;
+            
+            totalMinutes = mins;
+            timeSlider.value = totalMinutes;
+
+            const mm = totalMinutes % 60;
+            const hh = totalMinutes / 60;
+
+            const mDeg = mm * 6;
+            const hDeg = hh * 30; 
+
+            minuteHand.style.transform = `rotate(${mDeg}deg)`;
+            hourHand.style.transform = `rotate(${hDeg}deg)`;
+
+            let displayH = Math.floor(hh);
+            if (displayH === 0) displayH = 12; 
+            const displayM = Math.floor(mm).toString().padStart(2, '0');
+
+            digitalHour.textContent = displayH;
+            digitalMinute.textContent = displayM;
+            
+            updateMessage(displayH, mm);
+        }
+
+        function updateMessage(h, m) {
+            if (m === 0) {
+                statusMsg.textContent = `${h}시 정각! 긴 바늘은 '00분', 짧은 바늘은 '${h}'에 있어요.`;
+            } else if (m === 30) {
+                statusMsg.textContent = `${h}시 30분! 짧은 바늘이 숫자 두 개 사이의 딱 중간에 있어요.`;
+            } else if (m % 5 === 0) {
+                statusMsg.textContent = `지금은 ${m}분! 긴 바늘이 노란색 '${m}분'을 가리키네요.`;
+            } else {
+                statusMsg.textContent = "";
+            }
+        }
+
+        // --- Custom Time Input Logic ---
+        function setCustomTime() {
+            stopAutoPlay();
+            let h = parseInt(inputHour.value);
+            let m = parseInt(inputMinute.value);
+
+            if (isNaN(h)) h = 12; // 기본값
+            if (isNaN(m)) m = 0;  // 기본값
+
+            // 입력값 보정 (예: 65분 -> 1시간 5분)
+            let tempTotal = (h === 12 ? 0 : h) * 60 + m;
+            
+            // 하루(12시간) 범위 내로 순환
+            tempTotal = tempTotal % 720;
+            
+            updateClock(tempTotal);
+            
+            // 입력창 초기화 (선택사항, 편의를 위해 값 유지)
+            // inputHour.value = '';
+            // inputMinute.value = '';
+        }
+
+        timeSlider.addEventListener('input', (e) => {
+            stopAutoPlay();
+            updateClock(parseInt(e.target.value));
+        });
+
+        function adjustTime(amount) {
+            stopAutoPlay();
+            let newTime = totalMinutes + amount;
+            if (newTime < 0) newTime = 719;
+            if (newTime >= 720) newTime = 0;
+            updateClock(newTime);
+        }
+
+        function setExample(h, m) {
+            stopAutoPlay();
+            let mins = h * 60 + m;
+            if (h === 12) mins = m; 
+            updateClock(mins);
+            // 예제 버튼 누르면 입력창에도 반영해주면 친절함
+            inputHour.value = h;
+            inputMinute.value = m;
+        }
+
+        function toggleAutoPlay() {
+            if (isPlaying) {
+                stopAutoPlay();
+            } else {
+                isPlaying = true;
+                autoPlayBtn.textContent = "⏸ 일시 정지";
+                autoPlayBtn.style.backgroundColor = "#ff9999"; 
+                
+                playInterval = setInterval(() => {
+                    let nextTime = totalMinutes + 1;
+                    if (nextTime >= 720) nextTime = 0;
+                    updateClock(nextTime);
+                }, 50); 
+            }
+        }
+
+        function stopAutoPlay() {
+            isPlaying = false;
+            clearInterval(playInterval);
+            autoPlayBtn.textContent = "▶ 자동 재생";
+            autoPlayBtn.style.backgroundColor = "#4CAF50";
+        }
+
+        window.addEventListener('load', () => {
+             updateClock(120); 
+             // 초기값 세팅
+             inputHour.value = 2;
+             inputMinute.value = 0;
+        });
+
+    </script>
+</body>
+</html>
